@@ -4,12 +4,22 @@ on:
   push:
   pull_request:
   # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: APK build type
+        type: choice
+        default: debug
+        options:
+          - debug
+          - release
 
 jobs:
   build:
-    name: Build FOSS Debug APK
+    name: Build FOSS ${{ inputs.build_type == 'release' && 'Release' || 'Debug' }} APK
     runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
 
     steps:
       # 1. Check out the repository code
@@ -30,14 +40,20 @@ jobs:
 
       # 4. Build the app using Gradle (targeting the FOSS variant to avoid Google API requirements)
       - name: Build with Gradle
-        run: ./gradlew assembleFossDebug
+        run: |
+          case "$BUILD_TYPE" in
+            debug) ./gradlew assembleFossDebug ;;
+            release) ./gradlew assembleFossRelease ;;
+            *) echo "Unsupported build type: $BUILD_TYPE" >&2; exit 1 ;;
+          esac
 
       # 5. Upload the compiled APK so you can download it
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Escape-Launcher-Foss-Debug
+          name: Escape-Launcher-Foss-${{ inputs.build_type == 'release' && 'Release' || 'Debug' }}
           # Using wildcards here ensures the Action finds the APK even if the 
           # refactor branch moves the output directory slightly.
-          path: '**/build/outputs/apk/foss/debug/*.apk'
+          path: '**/build/outputs/apk/foss/${{ env.BUILD_TYPE }}/*.apk'
+          if-no-files-found: error
           retention-days: 3

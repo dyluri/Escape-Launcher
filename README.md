@@ -135,6 +135,14 @@ Escape Launcher has four build variants:
 - `googleDebug` - Development variant with Google APIs, requires a `google-services.json` file for firebase to build. You will need to use your own firebase account to build this variant.
 - `googleRelease` - The main release version with Google APIs, requires a `google-services.json` file for firebase to build. You will need to use your own firebase account to build this variant. Do not try to develop on this variant, builds run proguard and will take a long time.
 
+For a CI APK, manually run **Build Android APK** on the desired branch and choose
+`debug` (the default) or `release`. Download and unzip the matching workflow artifact.
+Debug installs separately as **Escape Launcher Dev**; release uses **Escape Launcher**
+and the regular package ID. Release currently uses the debug signing configuration,
+not the store signing key, so it cannot replace an installed copy signed with a
+different key. CI builds may also use different debug keys between runs.
+Back up launcher settings before uninstalling any existing copy.
+
 <br>
 
 <h1>
