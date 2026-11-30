@@ -92,7 +92,6 @@ private fun WorkScheduleOptions(
             }, schedule.end.hour, schedule.end.minute, DateFormat.is24HourFormat(context)).show()
         }
     )
-    Text(stringResource(R.string.work_schedule_overnight), Modifier.padding(vertical = 12.dp))
     EscapeSubhead(stringResource(R.string.work_schedule_days))
     DayOfWeek.entries.forEach { day ->
         SettingsSwitch(
