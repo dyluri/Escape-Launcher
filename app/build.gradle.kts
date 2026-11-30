@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val baseVersionCode = "3.0"
+val baseVersionCode = "3.0.1"
 
 android {
     namespace = "com.geecee.escapelauncher"
@@ -16,7 +16,7 @@ android {
     defaultConfig {
         applicationId = "com.geecee.escapelauncher"
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 3
+        versionCode = 4
         versionName = baseVersionCode
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
