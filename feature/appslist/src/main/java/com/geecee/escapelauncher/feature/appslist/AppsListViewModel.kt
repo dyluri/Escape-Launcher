@@ -194,5 +194,3 @@ data class AppsSearchResult(val query: String, val apps: List<InstalledApp>)
 sealed class AppsListUiEvent {
     data object NavigateHome : AppsListUiEvent()
 }
-
-data class AppsSearchResult(val query: String, val apps: List<InstalledApp>)
