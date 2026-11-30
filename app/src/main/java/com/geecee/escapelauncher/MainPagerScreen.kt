@@ -154,14 +154,21 @@ fun MainPagerScreen(
 
     val isAppsListVisible = viewModel.pagerState.currentPage == appsListPageIndex
     val autoOpenSearch by appsListViewModel.searchAutoOpen.collectAsState(initial = DefaultSettings.SEARCH_AUTO_OPEN)
+    val selectedTabIndex = remember { mutableIntStateOf(0) }
 
     // Tidy up apps list when it closes or opens
     LaunchedEffect(isAppsListVisible) {
         if (!isAppsListVisible) {
             appsListViewModel.onSearchExpandedChanged(false)
             appsListViewModel.setBottomSheetVisible(visibility = false)
-        } else if (autoOpenSearch) {
-            appsListViewModel.onSearchExpandedChanged(true)
+        } else {
+            val workTabIndex = appsListTabs.filterNotNull()
+                .indexOfFirst { it.icon == Icons.Default.Work } + 1
+            val openWorkApps = workTabIndex > 0 && viewModel.shouldOpenWorkApps()
+            selectedTabIndex.intValue = if (openWorkApps) workTabIndex else 0
+            if (autoOpenSearch && !openWorkApps) {
+                appsListViewModel.onSearchExpandedChanged(true)
+            }
         }
     }
 
@@ -203,8 +210,8 @@ fun MainPagerScreen(
                 val searchExpanded by appsListViewModel.searchExpanded.collectAsState()
                 val showSearchBox by appsListViewModel.showSearchBox.collectAsState(initial = DefaultSettings.SHOW_SEARCH_BOX)
                 val appsListAlignment by appsListViewModel.appsAlignment.collectAsState(initial = DefaultSettingsUi.APPS_ALIGNMENT)
-                val selectedTabIndex = remember { mutableIntStateOf(0) }
-                val apps by appsListViewModel.apps.collectAsState()
+                val searchResult by appsListViewModel.searchResult.collectAsState()
+                val apps = if (searchResult.query == searchText) searchResult.apps else emptyList()
                 val autoOpenAppInSearch by appsListViewModel.automaticallyOpenAppsInSearch.collectAsState(initial = DefaultSettings.AUTOMATICALLY_OPEN_APPS_IN_SEARCH)
 
                 val showBottomSheet by appsListViewModel.showBottomSheet.collectAsState()
@@ -219,6 +226,12 @@ fun MainPagerScreen(
                             appsListViewModel.onSearchExpandedChanged(false)
                             doHapticFeedBack(haptics, hapticFeedbackEnabled)
                         })
+                }
+
+                LaunchedEffect(searchResult, searchText, searchExpanded, autoOpenAppInSearch) {
+                    if (searchExpanded && autoOpenAppInSearch && searchText.length >= 2 && apps.size == 1) {
+                        handleAppClick(apps.first())
+                    }
                 }
 
                 TabDisplay(
@@ -252,9 +265,6 @@ fun MainPagerScreen(
                     },
                     onSearchTextChanged = { query: String ->
                         appsListViewModel.onSearchTextChanged(query)
-                        if (autoOpenAppInSearch && query.length >= 2 && apps.size == 1) {
-                            handleAppClick(apps.first())
-                        }
                     },
                     onSearchDone = { _: String, keyboardController: SoftwareKeyboardController? ->
                         if (apps.isNotEmpty()) {

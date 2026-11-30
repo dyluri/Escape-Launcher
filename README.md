@@ -151,6 +151,21 @@ Thanks!
 
 <br />
 
+### Work apps schedule and search
+
+In **Settings > Work apps schedule**, enable the work-hours default and choose your work days,
+start/end times, and optional holiday dates. Entering the app menu during those local-time hours
+opens the Work tab, unless the work profile is off or unavailable. Outside those hours, it opens
+All Apps. You can still change tabs manually.
+
+Overnight shifts belong to the selected start day; holidays exclude the whole date and any shift
+starting on that date. Equal start/end times disable the schedule. Remove a holiday by tapping its
+entry. Dates include the year and do not repeat automatically.
+
+Searching from any app-menu tab includes personal apps and available work apps, marked **(Work)**.
+Paused work profiles and Private Space are not included. During scheduled work hours, the Work tab
+takes precedence over automatically opening search.
+
 <h1>
   Donating
 </h1>

@@ -146,11 +146,9 @@ class ManagedProfileRepositoryImpl @Inject constructor(
                     }
                 } else if (Build.VERSION.SDK_INT >= 30) {
                     val myUser = Process.myUserHandle()
-                    userManager.userProfiles.find { handle ->
-                        if (handle == myUser) return@find false
-
-                        userManager.isManagedProfile
-                    }
+                    // Private Space only exists on API 35+, so other launcher-visible users
+                    // on these versions are work profiles. isManagedProfile checks our own user.
+                    launcherApps.profiles.find { it != myUser }
                 } else null
             }
         }

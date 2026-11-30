@@ -76,7 +76,15 @@ class AppsListViewModel @Inject constructor(
     }
 
     // Apps
-    val apps: StateFlow<List<InstalledApp>> = searchAppsUseCase(_searchText, hiddenAppsInSearch)
+    val searchResult: StateFlow<AppsSearchResult> = _searchText.flatMapLatest { query ->
+        searchAppsUseCase(flowOf(query), hiddenAppsInSearch).map { AppsSearchResult(query, it) }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AppsSearchResult("", emptyList())
+    )
+
+    val apps: StateFlow<List<InstalledApp>> = searchResult.map { it.apps }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -181,6 +189,10 @@ class AppsListViewModel @Inject constructor(
     )
 }
 
+data class AppsSearchResult(val query: String, val apps: List<InstalledApp>)
+
 sealed class AppsListUiEvent {
     data object NavigateHome : AppsListUiEvent()
 }
+
+data class AppsSearchResult(val query: String, val apps: List<InstalledApp>)

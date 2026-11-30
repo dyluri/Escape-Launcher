@@ -1,8 +1,11 @@
 package com.geecee.escapelauncher.core.domain.repository.settings
 
+import com.geecee.escapelauncher.core.model.WorkSchedule
 import kotlinx.coroutines.flow.Flow
 
 interface LauncherBehaviorRepository {
+    val workSchedule: Flow<WorkSchedule>
+    suspend fun updateWorkSchedule(update: (WorkSchedule) -> WorkSchedule)
     val hapticFeedBackEnabled: Flow<Boolean>
     suspend fun setHapticFeedback(enabld: Boolean)
     val doubleTapToLock: Flow<Boolean>

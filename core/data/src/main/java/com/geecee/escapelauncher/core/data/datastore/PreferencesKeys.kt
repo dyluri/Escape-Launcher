@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 
 object PreferencesKeys {
     val ALLOW_ANALYTICS = booleanPreferencesKey(name = "allow_analytics")
@@ -30,6 +31,11 @@ object PreferencesKeys {
 
     //Apps List
     val APPS_ALIGNMENT = stringPreferencesKey(name = "apps_alignment")
+    val WORK_SCHEDULE_ENABLED = booleanPreferencesKey(name = "work_schedule_enabled")
+    val WORK_SCHEDULE_DAYS = stringSetPreferencesKey(name = "work_schedule_days")
+    val WORK_SCHEDULE_START = intPreferencesKey(name = "work_schedule_start")
+    val WORK_SCHEDULE_END = intPreferencesKey(name = "work_schedule_end")
+    val WORK_SCHEDULE_HOLIDAYS = stringSetPreferencesKey(name = "work_schedule_holidays")
 
     //Widget
     val WIDGET_OFFSET = floatPreferencesKey(name = "widget_offset")

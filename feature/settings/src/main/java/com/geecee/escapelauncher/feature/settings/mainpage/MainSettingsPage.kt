@@ -450,6 +450,16 @@ fun MainSettingsPage(
                     onClick = { onNavigate(SettingsNavKey.OpenChallenges) })
             }
 
+            item(key = "work_schedule") {
+                SettingsNavigationItem(
+                    label = stringResource(R.string.work_schedule),
+                    diagonalArrow = false,
+                    isTopOfGroup = true,
+                    isBottomOfGroup = true,
+                    onClick = { onNavigate(SettingsNavKey.WorkSchedule) }
+                )
+            }
+
             //Other
             item(key = "other_subhead") { EscapeSubhead(stringResource(id = R.string.other)) }
 
