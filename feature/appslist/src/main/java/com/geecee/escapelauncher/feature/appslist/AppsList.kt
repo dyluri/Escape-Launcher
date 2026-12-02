@@ -27,11 +27,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.geecee.escapelauncher.core.common.DefaultSettings
 import com.geecee.escapelauncher.core.common.formatScreenTime
+import com.geecee.escapelauncher.core.common.isMainUserApp
+import com.geecee.escapelauncher.core.ui.R
 import com.geecee.escapelauncher.core.model.InstalledApp
 import com.geecee.escapelauncher.core.ui.DefaultSettingsUi
 import com.geecee.escapelauncher.core.ui.composables.HomeScreenItem
@@ -102,17 +105,18 @@ fun AppsList(
                 Spacer(modifier = Modifier.height(statusBarHeight + 10.dp))
             }
 
-            items(apps, key = { app -> app.packageName }) { app ->
+            items(apps, key = { app -> "${app.packageName}:${app.user}" }) { app ->
                 val screenTime = remember(appUsageList) {
                     screenTimeViewModel.getScreenTime(app.packageName)
                 }
 
                 HomeScreenItem(
-                    appName = app.displayName,
+                    appName = if (app.isMainUserApp()) app.displayName else
+                        stringResource(R.string.work_app_label, app.displayName),
                     screenTime = formatScreenTime(screenTime),
                     onAppClick = { handleAppClick(app) },
                     onAppLongClick = { handleAppLongClick(app) },
-                    showScreenTime = showScreenTimeApp,
+                    showScreenTime = showScreenTimeApp && app.isMainUserApp(),
                     modifier = Modifier,
                     alignment = appsListAlignment
                 )

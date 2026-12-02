@@ -135,6 +135,14 @@ Escape Launcher has four build variants:
 - `googleDebug` - Development variant with Google APIs, requires a `google-services.json` file for firebase to build. You will need to use your own firebase account to build this variant.
 - `googleRelease` - The main release version with Google APIs, requires a `google-services.json` file for firebase to build. You will need to use your own firebase account to build this variant. Do not try to develop on this variant, builds run proguard and will take a long time.
 
+For a CI APK, manually run **Build Android APK** on the desired branch and choose
+`debug` (the default) or `release`. Download and unzip the matching workflow artifact.
+Debug installs separately as **Escape Launcher Dev**; release uses **Escape Launcher**
+and the regular package ID. Release currently uses the debug signing configuration,
+not the store signing key, so it cannot replace an installed copy signed with a
+different key. CI builds may also use different debug keys between runs.
+Back up launcher settings before uninstalling any existing copy.
+
 <br>
 
 <h1>
@@ -150,6 +158,21 @@ If you cannot code or speak another language but stil want to help, you can [don
 Thanks!
 
 <br />
+
+### Work apps schedule and search
+
+In **Settings > Work apps schedule**, enable the work-hours default and choose your work days,
+start/end times, and optional holiday dates. Entering the app menu during those local-time hours
+opens the Work tab, unless the work profile is off or unavailable. Outside those hours, it opens
+All Apps. You can still change tabs manually.
+
+Overnight shifts belong to the selected start day; holidays exclude the whole date and any shift
+starting on that date. Equal start/end times disable the schedule. Remove a holiday by tapping its
+entry. Dates include the year and do not repeat automatically.
+
+Searching from any app-menu tab includes personal apps and available work apps, marked **(Work)**.
+Paused work profiles and Private Space are not included. During scheduled work hours, the Work tab
+takes precedence over automatically opening search.
 
 <h1>
   Donating

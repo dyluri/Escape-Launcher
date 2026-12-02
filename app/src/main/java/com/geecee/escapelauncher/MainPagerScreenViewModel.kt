@@ -18,6 +18,8 @@ import com.geecee.escapelauncher.core.domain.launcher.GetIsDefaultLauncherUseCas
 import com.geecee.escapelauncher.core.domain.managedprofiles.IsManagedProfileSupportedUseCase
 import com.geecee.escapelauncher.core.domain.managedprofiles.ManagedProfileExistsUseCase
 import com.geecee.escapelauncher.core.domain.managedprofiles.ManagedProfileType
+import com.geecee.escapelauncher.core.domain.managedprofiles.IsManagedProfileUnlockedUseCase
+import com.geecee.escapelauncher.core.domain.managedprofiles.IsWorkScheduleActiveUseCase
 import com.geecee.escapelauncher.core.domain.repository.settings.OnboardingRepository
 import com.geecee.escapelauncher.core.domain.repository.settings.ScreenTimeSettingsRepository
 import com.geecee.escapelauncher.core.domain.repository.settings.LauncherBehaviorRepository
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -41,14 +44,22 @@ class MainPagerScreenViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val onboardingRepository: OnboardingRepository,
     private val screenTimeSettingsRepository: ScreenTimeSettingsRepository,
-    launcherBehaviorRepository: LauncherBehaviorRepository,
+    private val launcherBehaviorRepository: LauncherBehaviorRepository,
     private val tryOpenAppUseCase: TryOpenAppUseCase,
     private val launchAppUseCase: LaunchAppUseCase,
     private val managedProfileExistsUseCase: ManagedProfileExistsUseCase,
     private val isManagedProfileSupportedUseCase: IsManagedProfileSupportedUseCase,
+    private val isManagedProfileUnlockedUseCase: IsManagedProfileUnlockedUseCase,
+    private val isWorkScheduleActiveUseCase: IsWorkScheduleActiveUseCase,
     private val getIsDefaultLauncherUseCase: GetIsDefaultLauncherUseCase,
     private val lockScreenUseCase: LockScreenUseCase
 ) : AndroidViewModel(context as Application) {
+    suspend fun shouldOpenWorkApps(): Boolean {
+        val schedule = launcherBehaviorRepository.workSchedule.first()
+        return isWorkScheduleActiveUseCase(schedule) &&
+            isManagedProfileUnlockedUseCase(ManagedProfileType.WorkApps)
+    }
+
     fun managedProfileExists(type: ManagedProfileType): Boolean = managedProfileExistsUseCase(type)
     fun isManagedProfileSupported(type: ManagedProfileType): Boolean = isManagedProfileSupportedUseCase(type)
     fun setFirstTimeHelp(value: Boolean) {

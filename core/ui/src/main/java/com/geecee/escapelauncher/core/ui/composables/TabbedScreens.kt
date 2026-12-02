@@ -392,8 +392,10 @@ fun TabDisplay(
     val pagerState = rememberPagerState(
         initialPage = 0, initialPageOffsetFraction = 0f, pageCount = { screens.size })
 
-    LaunchedEffect(selectedTabIndex.intValue) {
-        pagerState.animateScrollToPage(selectedTabIndex.intValue)
+    LaunchedEffect(selectedTabIndex.intValue, screens.size) {
+        val index = selectedTabIndex.intValue.coerceIn(screens.indices)
+        selectedTabIndex.intValue = index
+        pagerState.animateScrollToPage(index)
     }
 
     Box(modifier = modifier) {

@@ -1,4 +1,15 @@
 <resources>
+    <string name="work_app_label">%1$s (Work)</string>
+    <string name="work_schedule">Work apps schedule</string>
+    <string name="work_schedule_enabled">Default to work apps during work hours</string>
+    <string name="work_schedule_description">Open the app menu to the Work tab during your scheduled hours.</string>
+    <string name="work_schedule_hours">Work hours</string>
+    <string name="work_schedule_start">Start: %1$s</string>
+    <string name="work_schedule_end">End: %1$s</string>
+    <string name="work_schedule_days">Work days</string>
+    <string name="work_schedule_holidays">Holidays (excluded dates)</string>
+    <string name="work_schedule_add_holiday">Add holiday</string>
+    <string name="work_schedule_remove_holiday">Remove %1$s</string>
     <!-- Themes -->
     <string name="red">Red</string>
     <string name="blue">Blue</string>

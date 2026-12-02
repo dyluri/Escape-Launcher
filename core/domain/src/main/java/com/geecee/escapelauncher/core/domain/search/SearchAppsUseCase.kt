@@ -2,6 +2,8 @@ package com.geecee.escapelauncher.core.domain.search
 
 import com.geecee.escapelauncher.core.domain.repository.android.AppsRepository
 import com.geecee.escapelauncher.core.domain.repository.db.ModifiedAppsRepository
+import com.geecee.escapelauncher.core.domain.repository.android.ManagedProfileRepository
+import com.geecee.escapelauncher.core.domain.managedprofiles.ManagedProfileType
 import com.geecee.escapelauncher.core.model.InstalledApp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -12,26 +14,30 @@ import jakarta.inject.Inject
  */
 class SearchAppsUseCase @Inject constructor(
     private val appsRepository: AppsRepository,
-    private val modifiedAppsRepository: ModifiedAppsRepository
+    private val modifiedAppsRepository: ModifiedAppsRepository,
+    private val managedProfileRepository: ManagedProfileRepository
 ) {
     operator fun invoke(queryFlow: Flow<String>, showHiddenFlow: Flow<Boolean>): Flow<List<InstalledApp>> {
         return combine(
-            appsRepository.mainUserApps,
+            combine(
+                appsRepository.mainUserApps,
+                managedProfileRepository.getApps(ManagedProfileType.WorkApps)
+            ) { personal, work -> personal to work },
             modifiedAppsRepository.getHiddenPackageIdsFlow(),
             queryFlow,
             showHiddenFlow
-        ) { allApps, hiddenIds, rawQuery, showHidden ->
+        ) { (personalApps, workApps), hiddenIds, rawQuery, showHidden ->
             val query = rawQuery.trim()
             val hiddenSet = hiddenIds.toSet()
 
             val filtered = if (query.isBlank()) {
-                allApps.filter { !hiddenSet.contains(it.packageName) }
+                personalApps.filter { !hiddenSet.contains(it.packageName) }
             } else {
-                allApps.filter { app ->
+                val visiblePersonal = personalApps.filter { app ->
                     val isHidden = hiddenSet.contains(app.packageName)
-                    val matchesQuery = fuzzyMatch(app.displayName, query)
-                    matchesQuery && (!isHidden || showHidden)
+                    !isHidden || showHidden
                 }
+                (visiblePersonal + workApps).filter { fuzzyMatch(it.displayName, query) }
             }
 
             if (query.isNotBlank()) {

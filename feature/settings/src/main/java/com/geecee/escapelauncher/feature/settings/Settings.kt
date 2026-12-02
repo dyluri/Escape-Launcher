@@ -43,6 +43,7 @@ import com.geecee.escapelauncher.feature.settings.mainpage.MainSettingsPage
 import com.geecee.escapelauncher.feature.settings.openchallenges.OpenChallengeViewModel
 import com.geecee.escapelauncher.feature.settings.theme.ThemeOptions
 import com.geecee.escapelauncher.feature.settings.widget.WidgetOptions
+import com.geecee.escapelauncher.feature.settings.workschedule.WorkScheduleSettings
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -70,6 +71,9 @@ sealed interface SettingsNavKey : NavKey {
 
     @Serializable
     data object Widget : SettingsNavKey
+
+    @Serializable
+    data object WorkSchedule : SettingsNavKey
 
     @Serializable
     data object BulkHiddenApps : SettingsNavKey
@@ -183,6 +187,9 @@ fun Settings(
                 }
                 entry<SettingsNavKey.Widget> {
                     WidgetOptions(onBackClick = { backStack.removeLastOrNull() })
+                }
+                entry<SettingsNavKey.WorkSchedule> {
+                    WorkScheduleSettings(onBack = { backStack.removeLastOrNull() })
                 }
                 entry<SettingsNavKey.BulkHiddenApps> {
                     val hiddenPackageIds by hiddenAppsViewModel.hiddenPackageIds.collectAsState()
